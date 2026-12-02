@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e1f0fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="案件帳">
+<title>イラスト案件帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool for a freelance illustrator
+   IDEA a manga manuscript desk: blue-pencil rough, ink, flats, paint, finish, then the red 済 hanko
+   PICTURE six コマ panels of one cat drawing evolving through the stages, each carrying its job count
+   COLOUR white paper, ink black, non-photo blue leading, vermilion for deadlines and the stamp; chart: blue paid, orange unpaid
+   TYPE Zen Kaku Gothic New 900 for the title, 400/500/700 for everything else
+   LAYOUT laptop: title + figures + add button on a blue band, six panels across, then index tabs for five views; phone: panels 3x2, one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1216);
+--band:light-dark(#e1f0fa,#12263a);
+--paper:light-dark(#ffffff,#161b22);
+--ink:light-dark(#15161a,#eef1f5);
+--muted:light-dark(#566070,#9ea8b6);
+--rule:light-dark(#dde2e8,#27303b);
+--rule2:light-dark(#b6bec9,#3c4654);
+--guide:light-dark(#9ccdee,#2c5878);
+--panel:light-dark(#15161a,#cfd7e1);
+--blue:light-dark(#1b7fc8,#62b8f3);
+--blue-ink:light-dark(#0e5e9b,#93cff8);
+--on-blue:light-dark(#ffffff,#07131d);
+--red:light-dark(#d4331f,#ff7662);
+--red-soft:light-dark(#fde4df,#3d1f1b);
+--chip:light-dark(#eef1f4,#212832);
+--s-paid:light-dark(#1b7fc8,#338ced);
+--s-due:light-dark(#f47230,#e76624);
+--grid:light-dark(#e7e9ec,#262c34);
+--base:light-dark(#b9c0c9,#4a5360)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.g{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t b";gap:18px 12px;align-items:start}
+.ttl{grid-area:t}
+.add{grid-area:b;justify-self:end}
+.figs{display:grid;margin-top:22px;grid-template-columns:repeat(4,auto);justify-content:start;gap:6px 36px}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}}
+h1{margin:0;font-weight:900;font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em}
+.note{margin:8px 0 0;color:var(--muted);font-size:14px}
+.note.bad{color:var(--red)}
+.fig span{display:block;font-size:13px;color:var(--muted);white-space:nowrap}
+.fig b{display:block;font-size:clamp(20px,2.3vw,26px);font-weight:700;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;font-weight:700;white-space:nowrap}
+.btn:hover{background:var(--chip)}
+.btn.pri,.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--blue))}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger.pri{background:var(--red);color:#fff}
+.komas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:22px}
+@media(max-width:760px){.komas{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.koma{display:flex;flex-direction:column;background:var(--paper);border:2.5px solid var(--panel);border-radius:2px}
+.koma .art{aspect-ratio:1/.8;border-bottom:2px solid var(--panel);overflow:hidden}
+.koma .art svg{display:block;width:100%;height:100%}
+.koma .cap{padding:7px 10px 9px}
+.koma .row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.koma .nm{font-weight:700;font-size:15px;white-space:nowrap}
+.koma .ct{font-weight:900;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.koma .ct small{font-size:13px;font-weight:500;margin-left:1px}
+.koma .yen{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+main{padding-block:24px 40px}
+.views{display:flex;gap:4px;border-bottom:2.5px solid var(--ink)}
+.views button{min-height:46px;padding:0 16px;border:0;border-radius:6px 6px 0 0;background:none;color:var(--muted);font-size:16px;font-weight:700;white-space:nowrap}
+.views button:hover{color:var(--ink);background:var(--chip)}
+.views button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:640px){.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-bottom:0}.views button{min-height:44px;padding:4px 6px;border:1.5px solid var(--ink);border-radius:6px;color:var(--ink);font-size:14px;font-weight:500;white-space:normal;line-height:1.25}.views button[aria-selected=true]{font-weight:700}}
+.bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:16px}
+.tabs{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.tabs button{border:0;background:transparent;min-height:42px;padding:0 14px;white-space:nowrap}
+.tabs button+button{border-left:1.5px solid var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tabs .n{margin-left:6px;font-variant-numeric:tabular-nums}
+#q{flex:1 1 220px;min-height:44px;border:1.5px solid var(--rule2);border-radius:6px;padding:0 12px;background:var(--paper);font-size:16px}
+select{min-height:44px;border:1.5px solid var(--rule2);border-radius:6px;padding:0 10px;background:var(--paper);font-size:16px}
+.link{border:0;background:none;color:var(--blue-ink);text-decoration:underline;padding:8px 4px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:14px}
+.grp{margin-top:30px}
+.grp:first-child{margin-top:18px}
+.gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.gh h2{margin:0;font-size:20px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.gh h2.muted{color:var(--muted)}
+.gh.red h2{color:var(--red)}
+.gm{font-size:14px;color:var(--muted);white-space:nowrap}
+.gm b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.gh .btn{margin-left:auto;align-self:center}
+.cidx{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cidx button{min-height:36px;padding:0 12px;border:1.5px solid var(--rule2);border-radius:999px;background:var(--paper);font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cidx button:hover{border-color:var(--ink)}
+.cidx b{margin-left:6px;font-variant-numeric:tabular-nums}
+.card{display:flex;flex-direction:column;gap:12px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:18px 18px 16px;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--guide)}
+.card.late{box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 8px var(--red)}
+.c-top{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:start}
+.thumb{width:64px;height:64px;border:1.5px solid var(--panel);border-radius:2px;overflow:hidden}
+.thumb svg{display:block;width:100%;height:100%}
+.card h3{margin:0;font-size:17px;line-height:1.35;font-weight:700}
+.c-open{border:0;background:none;padding:0;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.c-open:hover{text-decoration:underline;text-decoration-color:var(--guide);text-underline-offset:3px}
+.cli{margin:3px 0 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-left:6px;font-style:normal;font-size:13px;color:var(--blue-ink);border:1px solid var(--guide);border-radius:3px;padding:0 5px}
+.amt{font-weight:700;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.steps button{display:flex;flex-direction:column;gap:5px;min-height:44px;padding:6px 0 0;border:0;background:none;color:var(--muted);font-size:13px;white-space:nowrap}
+.steps button::before{content:"";height:8px;border-radius:2px;background:var(--rule)}
+.steps button:hover::before{background:var(--guide)}
+.steps button.on::before{background:var(--blue)}
+.steps button.cur{color:var(--ink);font-weight:700}
+.steps button.cur::before{background:var(--ink)}
+.c-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.due{font-size:14px;white-space:nowrap}
+.muted{color:var(--muted)}
+.left{font-size:13px;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--chip);color:var(--muted)}
+.left.warn{background:var(--red-soft);color:var(--red);font-weight:700}
+.left.over{background:var(--red);color:#fff;font-weight:700}
+.pay{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rule2);background:transparent;font-size:13px;white-space:nowrap}
+.pay.billed{border-color:var(--blue);color:var(--blue-ink);font-weight:700}
+.pay.paid{border-color:var(--blue);background:var(--blue);color:var(--on-blue);font-weight:700}
+.nx{margin-left:auto;min-height:36px;padding:0 12px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;font-size:14px;font-weight:700;white-space:nowrap}
+.nx:hover{background:var(--ink);color:var(--bg)}
+.memo{margin:0;padding-top:10px;border-top:1px dashed var(--guide);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.msg{color:var(--muted);margin:24px 0}
+.empty{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border:2px dashed var(--guide);border-radius:6px;padding:24px;margin-top:18px}
+.empty .thumb{width:120px;height:120px}
+.empty h2{margin:0;font-size:22px;font-weight:900}
+.empty p{margin:6px 0 14px;color:var(--muted)}
+.empty .acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:520px){.empty{grid-template-columns:1fr}.empty .thumb{width:96px;height:96px}}
+.tblw{overflow-x:auto;margin-top:14px}
+.led{width:100%;border-collapse:collapse;font-size:15px}
+.led th{padding:8px 10px;border-bottom:2.5px solid var(--ink);text-align:left;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.led td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.led .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.led .rc{white-space:nowrap}
+.led .rc b{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+.led small{display:block;color:var(--muted);font-size:13px}
+.led .ti button{border:0;background:none;padding:0;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.led .ti button:hover{text-decoration:underline;text-decoration-color:var(--guide);text-underline-offset:3px}
+.led .pg{white-space:nowrap;font-size:14px}
+.mini{display:flex;gap:2px;width:84px;margin-bottom:4px}
+.mini i{flex:1;height:6px;border-radius:2px;background:var(--rule)}
+.mini i.on{background:var(--blue)}
+.mini i.cur{background:var(--ink)}
+.led .dd{font-size:14px;white-space:nowrap}
+.led .dd .left{margin-left:6px}
+.led tfoot td{border-bottom:0;border-top:2.5px solid var(--ink);font-weight:700}
+@media(max-width:640px){
+.led,.led tbody,.led tfoot{display:block}
+.led thead{display:none}
+.led tr{display:grid;grid-template-columns:74px minmax(0,1fr) auto;grid-template-areas:"rc ti am" "rc pg py" "rc dd dd";gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.led td{padding:0;border:0}
+.led .rc{grid-area:rc;white-space:normal}.led .ti{grid-area:ti}.led .am{grid-area:am}.led .pg{grid-area:pg}.led .py{grid-area:py;justify-self:end}.led .dd{grid-area:dd}
+.led tfoot tr{display:flex;justify-content:space-between;border-top:2.5px solid var(--ink);border-bottom:0}
+.led tfoot td{border:0}
+.led tfoot td:empty{display:none}}
+.ext{display:grid;gap:12px;margin-top:16px;padding:18px;background:var(--paper);border:2.5px solid var(--panel);border-radius:4px}
+.ext-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.ext-h h2{margin:0;font-size:20px;font-weight:900}
+.ext-c{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;font-size:14px}
+.ext-c label{display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.ext-c input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+#x-out{width:100%;min-height:150px;padding:10px 12px;border:1.5px solid var(--rule2);border-radius:6px;background:var(--bg);font-size:15px;line-height:1.75;resize:vertical}
+.ext-a{display:flex;flex-wrap:wrap;gap:10px}
+/* shared: month/year stepper */
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px}
+.nav{display:flex;align-items:center;gap:6px}
+.nav b{min-width:4.8em;text-align:center;font-size:22px;font-weight:900;white-space:nowrap}
+.nav button{width:44px;height:44px;border:1.5px solid var(--rule2);border-radius:6px;background:var(--paper);font-size:18px;font-weight:700}
+.nav button:disabled{opacity:.3;cursor:default}
+.sgm{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.sgm button{min-height:42px;padding:0 14px;border:0;background:none;white-space:nowrap}
+.sgm button+button{border-left:1.5px solid var(--ink)}
+.sgm button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+/* calendar */
+.cal-st{display:flex;flex-wrap:wrap;gap:4px 16px}
+.cal-lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-left:auto}
+.cal-lg i{display:inline-block;width:16px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lg-due{border:1.5px solid var(--ink);background:var(--paper)}
+.lg-late{background:var(--red)}
+.lg-done{background:var(--blue)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;border-top:2.5px solid var(--ink);border-left:1px solid var(--rule)}
+.wd{padding:2px 8px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:13px;color:var(--muted)}
+.wd.sun{color:var(--red)}
+.wd.sat{color:var(--blue-ink)}
+.day{display:flex;flex-direction:column;gap:2px;min-height:54px;padding:3px 5px 5px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper)}
+.day.out{background:var(--chip)}
+.day.out .dn{opacity:.45}
+.dn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.day.sun .dn{color:var(--red)}
+.day.sat .dn{color:var(--blue-ink)}
+.day.today .dn{background:var(--ink);color:var(--bg)}
+.ev{display:block;width:100%;min-height:22px;padding:0 6px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);text-align:left;font-size:13px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev:hover{text-decoration:underline}
+.ev.late{border-color:var(--red);background:var(--red);color:#fff;font-weight:700}
+.ev.soon{border-color:var(--red);color:var(--red);font-weight:700}
+.ev.done{border-color:var(--blue);background:var(--blue);color:var(--on-blue)}
+.agenda{display:none}
+.agenda h3{margin:24px 0 4px;font-size:18px;font-weight:900}
+.ag{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.ag>b{font-size:14px}
+.ag ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ag li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+.ag li button{border:0;background:none;padding:0;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.ag li small{grid-column:2/4;color:var(--muted);font-size:13px}
+.ag .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.k{padding:0 6px;border:1.5px solid var(--ink);border-radius:3px;font-size:13px;white-space:nowrap}
+.k.late,.k.soon{border-color:var(--red);color:var(--red);font-weight:700}
+.k.done{border-color:var(--blue);background:var(--blue);color:var(--on-blue)}
+@media(max-width:640px){
+.cal-lg{margin-left:0}
+.wd{padding:4px;text-align:center}
+.day{min-height:42px;padding:2px;gap:2px;align-items:center}
+.dn{width:22px;height:22px}
+.ev{min-height:0;height:6px;padding:0;border:0;border-radius:3px;background:var(--ink);font-size:0}
+.ev.late,.ev.soon{background:var(--red)}
+.ev.done{background:var(--blue)}
+.agenda{display:block}}
+/* money by month */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:16px 28px;margin-top:20px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.tile span{display:block;font-size:13px;color:var(--muted)}
+.tile b{display:block;font-size:24px;font-weight:700;line-height:1.25;white-space:nowrap}
+.tile.hero b{font-size:clamp(30px,4vw,40px);font-weight:900}
+.tile small{display:block;font-size:13px;color:var(--muted)}
+.e-main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:22px}
+@media(min-width:980px){.e-main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+.e-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:16px}
+.e-head h3{margin:0;font-size:18px;font-weight:700}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--muted)}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw-paid{background:var(--s-paid)}
+.sw-due{background:var(--s-due)}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;padding-top:22px}
+.ch-y{position:relative;height:260px;min-width:40px}
+.ch-y span{position:absolute;right:0;transform:translateY(50%);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch-p{position:relative;height:260px;border-bottom:1px solid var(--base)}
+.gl{position:absolute;left:0;right:0;height:1px;background:var(--grid)}
+.cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+.col{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;padding:0;border:0;border-radius:4px 4px 0 0;background:none}
+.col:hover{background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.col.sel{background:var(--chip)}
+.stk{display:flex;flex-direction:column;gap:2px;width:min(24px,55%)}
+.stk i{display:block;min-height:2px}
+.stk i:first-child{border-radius:4px 4px 0 0}
+.p{background:var(--s-paid)}
+.d{background:var(--s-due)}
+.vcap{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch-x{grid-column:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding-top:6px;font-size:13px;color:var(--muted);text-align:center}
+.ch-x .sel{color:var(--ink);font-weight:700}
+.ch-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.tip{position:absolute;z-index:5;pointer-events:none;min-width:160px;padding:8px 10px;background:var(--paper);border:1px solid var(--rule2);border-radius:6px;box-shadow:0 4px 14px color-mix(in srgb,#000 14%,transparent);font-size:13px}
+.tip>b{display:block;margin-bottom:2px;font-size:14px}
+.tip div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tip div i{display:inline-block;width:10px;height:2px}
+.tip .k2{margin-left:auto;padding-left:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.rows{display:none}
+@media(max-width:600px){.ch,.ch-x{display:none}.rows{display:grid;gap:2px}}
+.mrow{display:grid;grid-template-columns:2.8em minmax(0,1fr) auto;align-items:center;gap:10px;min-height:40px;padding:0 6px;border:0;border-radius:4px;background:none;text-align:left;font-size:14px}
+.mrow.sel{background:var(--chip);font-weight:700}
+.trk{display:block;height:14px}
+.hb{display:flex;gap:2px;height:100%}
+.hb i{display:block;height:100%}
+.hb i:last-child{border-radius:0 4px 4px 0}
+.mv{white-space:nowrap;font-variant-numeric:tabular-nums}
+.det{align-self:start;padding:18px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;box-shadow:inset 0 0 0 6px var(--paper),inset 0 0 0 7px var(--guide)}
+.det h3{margin:0;font-size:18px;font-weight:900}
+.det .tot{margin:4px 0 2px;font-size:28px;font-weight:700}
+.det .spl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.det ul{list-style:none;margin:14px 0 0;padding:0}
+.det li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px dashed var(--guide)}
+.det li button{border:0;background:none;padding:0;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.det li small{color:var(--muted);font-size:13px}
+.det li .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.det li .pl{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+.mtab{margin-top:24px}
+.mtab summary{display:flex;align-items:center;min-height:44px;font-weight:700;cursor:pointer}
+.mt{width:100%;border-collapse:collapse;font-size:14px}
+.mt th,.mt td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mt th:first-child,.mt td:first-child{text-align:left}
+.mt thead th{border-bottom:2px solid var(--ink);font-size:13px;font-weight:500;color:var(--muted)}
+.mt tfoot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:700}
+footer{padding-block:0 40px}
+.foot{display:grid;gap:14px;border-top:1px solid var(--rule);padding-top:18px;font-size:14px;color:var(--muted)}
+.f-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.f-row .btn{color:var(--ink)}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow-y:auto;background:color-mix(in srgb,#0a1220 55%,transparent);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet{width:min(660px,100%);display:grid;gap:14px;background:var(--paper);border:2.5px solid var(--panel);border-radius:4px;padding:22px}
+.sh-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet h2{margin:0;font-size:22px;font-weight:900}
+.x{width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1}
+.fl{display:grid;gap:6px;font-size:14px;font-weight:500}
+.fl input,.fl textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--rule2);border-radius:6px;background:var(--bg);font-size:16px;font-weight:400}
+.fl textarea{resize:vertical;line-height:1.6}
+.fl.narrow{max-width:240px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.three{grid-template-columns:1fr}.sheet{padding:18px}}
+.seg{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.seg legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:500}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid var(--rule2);border-radius:6px;white-space:nowrap}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.hist{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:13px;color:var(--muted)}
+.hist b{display:block;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.sh-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sh-f .sp{flex:1}
+.confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--red-soft);border-radius:6px;padding:12px}
+.confirm p{margin:0;flex:1 1 200px;color:var(--red);font-weight:700}
+.toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:6px;padding:8px 8px 8px 16px;font-size:14px}
+.toast button{min-height:36px;padding:0 12px;border:1.5px solid currentColor;border-radius:6px;background:transparent;color:inherit;font-weight:700;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="top g">
+  <div class="wrap">
+    <div class="head">
+      <div class="ttl">
+        <h1>イラスト案件帳</h1>
+        <p class="note" id="where">保存先に接続しています…</p>
+      </div>
+      <button class="btn pri add" type="button" data-act="new">＋ 新しい案件</button>
+    </div>
+    <section id="calv" hidden aria-label="カレンダー">
+      <div class="ctl">
+        <div class="nav"><button type="button" id="c-prev" aria-label="前の月">‹</button><b id="c-lab"></b><button type="button" id="c-next" aria-label="次の月">›</button></div>
+        <button type="button" class="btn sm" id="c-now">今月</button>
+        <div class="cal-st" id="c-st"></div>
+        <div class="cal-lg"><span><i class="lg-due"></i>締切</span><span><i class="lg-late"></i>期限切れ・3日以内</span><span><i class="lg-done"></i>納品</span></div>
+      </div>
+      <div class="cal" id="c-grid"></div>
+      <div class="agenda" id="c-ag"></div>
+    </section>
+  </div>
+</header>
+
+<main class="g">
+  <div class="wrap">
+    <div class="views" role="tablist" aria-label="表示方法">
+      <button type="button" role="tab" data-view="sched" aria-selected="true">スケジュール順</button>
+      <button type="button" role="tab" data-view="client" aria-selected="false">クライアント別</button>
+      <button type="button" role="tab" data-view="recv" aria-selected="false">受付順</button>
+      <button type="button" role="tab" data-view="earn" aria-selected="false">月別の売上</button>
+      <button type="button" role="tab" data-view="stage" aria-selected="false">工程と集計</button>
+    </div>
+    <div class="bar" id="bar">
+      <div class="tabs" id="tabs" role="tablist" aria-label="表示する案件">
+        <button type="button" role="tab" data-tab="active" aria-selected="true">進行中<span class="n" id="t-active"></span></button>
+        <button type="button" role="tab" data-tab="done" aria-selected="false">納品済<span class="n" id="t-done"></span></button>
+        <button type="button" role="tab" data-tab="all" aria-selected="false">すべて<span class="n" id="t-all"></span></button>
+      </div>
+      <input id="q" type="search" placeholder="案件名・クライアント・メモで検索" aria-label="検索">
+      <select id="order" aria-label="受付順の並び" hidden>
+        <option value="asc">古い順（No.1から）</option>
+        <option value="desc">新しい順</option>
+      </select>
+      <button type="button" class="btn" id="xbtn" aria-pressed="false" hidden>完了済の件名を抽出</button>
+      <button type="button" class="link" id="clr" hidden>サンプルを消す</button>
+    </div>
+    <section class="ext" id="ext" hidden aria-labelledby="ext-h">
+      <div class="ext-h"><h2 id="ext-h">完了済の件名</h2><span class="gm"><b id="x-n">0</b>件</span><span class="gm" id="x-sum"></span></div>
+      <div class="ext-c">
+        <label>納品した年<select id="x-year"><option value="all">すべての年</option></select></label>
+        <label><input type="checkbox" id="x-cli" checked>クライアント名を付ける</label>
+        <label><input type="checkbox" id="x-date">納品日を付ける</label>
+      </div>
+      <textarea id="x-out" readonly aria-label="抽出した件名" rows="6"></textarea>
+      <div class="ext-a">
+        <button type="button" class="btn pri" id="x-copy">件名をコピー</button>
+        <button type="button" class="btn" id="x-save" hidden>テキストで保存</button>
+      </div>
+    </section>
+    <div id="content"><p class="msg">読み込み中…</p></div>
+
+    <section id="earn" hidden aria-label="月別の売上">
+      <div class="ctl">
+        <div class="nav"><button type="button" id="y-prev" aria-label="前の年">‹</button><b id="y-lab"></b><button type="button" id="y-next" aria-label="次の年">›</button></div>
+        <div class="sgm" role="group" aria-label="集計のしかた"><button type="button" data-basis="done" aria-pressed="true">納品した月で集計</button><button type="button" data-basis="paid" aria-pressed="false">入金された月で集計</button></div>
+      </div>
+      <div class="tiles" id="e-tiles"></div>
+      <div class="e-main">
+        <div>
+          <div class="e-head"><h3 id="e-find"></h3><div class="lg" id="e-lg"><span><i class="sw-paid"></i>入金済</span><span><i class="sw-due"></i>未入金</span></div></div>
+          <div class="ch"><div class="ch-y" id="e-y"></div><div class="ch-p" id="e-p"></div><div class="ch-x" id="e-x"></div></div>
+          <div class="rows" id="e-rows"></div>
+        </div>
+        <aside class="det" id="e-det" aria-live="polite"></aside>
+      </div>
+      <details class="mtab"><summary>月ごとの数字を表で見る</summary><div class="tblw"><table class="mt" id="e-tab"></table></div></details>
+    </section>
+
+    <section id="stagev" hidden aria-label="工程と集計">
+        <div class="figs">
+      <div class="fig"><span>進行中</span><b id="f-n">–</b></div>
+      <div class="fig"><span>進行中の金額</span><b id="f-act">–</b></div>
+      <div class="fig"><span>入金待ち（納品済）</span><b id="f-wait">–</b></div>
+      <div class="fig"><span>入金済み</span><b id="f-paid">–</b></div>
+    </div>
+      <div class="komas" id="komas">
+        <div class="koma" data-s="0"><div class="art"></div><div class="cap"><div class="row"><span class="nm">ラフ</span><span class="ct">–</span></div><div class="yen">&nbsp;</div></div></div>
+        <div class="koma" data-s="1"><div class="art"></div><div class="cap"><div class="row"><span class="nm">線画</span><span class="ct">–</span></div><div class="yen">&nbsp;</div></div></div>
+        <div class="koma" data-s="2"><div class="art"></div><div class="cap"><div class="row"><span class="nm">色分け</span><span class="ct">–</span></div><div class="yen">&nbsp;</div></div></div>
+        <div class="koma" data-s="3"><div class="art"></div><div class="cap"><div class="row"><span class="nm">塗</span><span class="ct">–</span></div><div class="yen">&nbsp;</div></div></div>
+        <div class="koma" data-s="4"><div class="art"></div><div class="cap"><div class="row"><span class="nm">仕上げ</span><span class="ct">–</span></div><div class="yen">&nbsp;</div></div></div>
+        <div class="koma" data-s="5"><div class="art"></div><div class="cap"><div class="row"><span class="nm">納品</span><span class="ct">–</span></div><div class="yen">&nbsp;</div></div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="g" id="foot">
+  <div class="wrap foot">
+    <div class="f-row" id="f-csv" hidden><button type="button" class="btn" id="csv">CSVで書き出す</button><span>全案件を表計算ソフトで開ける形式で保存します。帳簿づけや確定申告の整理に。</span></div>
+    <div class="f-row"><button type="button" class="btn" id="bk-save" hidden>バックアップを保存</button><label class="btn" for="bk-file">バックアップを読み込む</label><input type="file" id="bk-file" accept=".json,application/json" hidden><span>バックアップ（.json）で、別の端末へ案件を移せます。万一に備えて時々保存しておくと安心です。</span></div>
+    <div class="confirm" id="bk-confirm" hidden><p id="bk-msg"></p><button type="button" class="btn pri" id="bk-yes">読み込む</button><button type="button" class="btn" id="bk-no">やめる</button></div>
+  </div>
+</footer>
+
+<div class="ov" id="ov" hidden>
+  <form class="sheet" id="ed" novalidate>
+    <div class="sh-h"><h2 id="ed-h">新しい案件</h2><button type="button" class="x" id="ed-x" aria-label="閉じる">×</button></div>
+    <label class="fl">案件名<input id="e-title" autocomplete="off" placeholder="例：書籍カバーイラスト" required></label>
+    <label class="fl">クライアント<input id="e-client" list="e-clients" autocomplete="off" placeholder="例：〇〇出版 編集部"></label>
+    <datalist id="e-clients"></datalist>
+    <div class="three">
+      <label class="fl">受付日<input id="e-recv" type="date"></label>
+      <label class="fl">締切<input id="e-due" type="date"></label>
+      <label class="fl">金額（円）<input id="e-amount" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+    </div>
+    <fieldset class="seg" id="e-st"><legend>進捗</legend></fieldset>
+    <fieldset class="seg" id="e-pay"><legend>支払い</legend></fieldset>
+    <label class="fl narrow" id="e-paid-w" hidden>入金日<input id="e-paid" type="date"></label>
+    <label class="fl">メモ<textarea id="e-memo" rows="5" placeholder="サイズ・納品形式・修正回数・連絡事項など"></textarea></label>
+    <div id="e-hist-w"><div class="fl" style="margin-bottom:6px">各工程に入った日</div><div class="hist" id="e-hist"></div></div>
+    <div class="confirm" id="e-confirm" hidden><p>この案件を削除しますか？</p><button type="button" class="btn danger pri" id="e-del-yes">削除する</button><button type="button" class="btn" id="e-del-no">やめる</button></div>
+    <div class="sh-f">
+      <button type="button" class="btn danger" id="e-del">削除</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="e-cancel">キャンセル</button>
+      <button type="submit" class="btn pri">保存</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden role="status"><span id="toast-m"></span><button type="button" id="toast-u">元に戻す</button></div>
+
+<script>
+{
+const STAGES=['ラフ','線画','色分け','塗','仕上げ','納品'];
+const PAYS=['none','billed','paid'];
+const PAY={none:'未請求',billed:'請求済',paid:'入金済'};
+const WD='日月火水木金土';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>'¥'+Math.round(n||0).toLocaleString('ja-JP');
+const man=v=>{if(v<1e4)return v.toLocaleString('ja-JP');const m=v/1e4;return(m<100?Math.round(m*10)/10:Math.round(m)).toLocaleString('ja-JP')+'万'};
+const nm=t=>t.length>18?t.slice(0,18)+'…':t;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const parseD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const daysTo=s=>{const d=parseD(s);return d?Math.round((d-parseD(today()))/864e5):null};
+const thisYear=()=>new Date().getFullYear();
+const fmtD=s=>{const d=parseD(s);if(!d)return'';const y=d.getFullYear()!==thisYear()?d.getFullYear()+'/':'';return`${y}${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`};
+const shortD=s=>{const d=parseD(s);return d?`${d.getMonth()+1}/${d.getDate()}`:'—'};
+const yD=s=>{const d=parseD(s);if(!d)return'—';return(d.getFullYear()!==thisYear()?d.getFullYear()+'/':'')+`${d.getMonth()+1}/${d.getDate()}`};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const sumA=a=>a.reduce((t,p)=>t+p.amount,0);
+
+/* the drawing: one cat, built up stage by stage */
+const FURS=[['#f3a65b','#cf7636'],['#c5c8cf','#8e939d'],['#5a5762','#38363e'],['#f5e4c8','#d6b688'],['#e3b57e','#b07f47']];
+const BGS=['#cde6f7','#fad6cf','#d9edc9','#e7dbf6','#fae7b0'];
+const IRIS=['#7cc49a','#f0c548','#6cb2e8'];
+const INK='#1c1b21',PENCIL='#3d9ad8',HANKO='#d6332a',PAPER='#fcfcfa';
+const HEAD='M24 47L27 15L45 30Q50 29 55 30L73 15L76 47Q81 54 81 61Q81 84 50 85Q19 84 19 61Q19 54 24 47Z';
+const BODY='M17 101Q19 82 36 79L64 79Q81 82 83 101Z';
+const FACE='M50 70Q50 74 46 74M50 70Q50 74 54 74M31 69l-14-2M69 69l14-2M31 72l-14 2M69 72l14 2';
+const star=(x,y,r)=>`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`;
+const pal=seed=>({fur:FURS[seed%5],bg:BGS[(seed>>>3)%5],iris:IRIS[(seed>>>6)%3]});
+let gid=0;
+function cat(st,p,slice){
+  const k='cl'+(gid++),[fur,sh]=p.fur,fill=st>=2;
+  let s=`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid ${slice?'slice':'meet'}" aria-hidden="true" focusable="false"><rect width="100" height="100" fill="${fill?p.bg:PAPER}"/>`;
+  if(st===0){
+    s+=`<g fill="none" stroke="${PENCIL}" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="60" r="27" stroke-dasharray="2 3" stroke-width=".8" opacity=".55"/><path d="M50 24V94M18 61H82" stroke-width=".6" opacity=".4"/>`;
+    for(const t of['translate(.9 -.7)','rotate(2.2 50 58)','translate(-.9 1) rotate(-1.6 50 58)'])s+=`<g transform="${t}" stroke-width=".9" opacity=".7"><path d="${HEAD}"/><path d="${BODY}"/></g>`;
+    return s+`<path d="M34 59q5-5 10 0M56 59q5-5 10 0M47 68l3 2.4 3-2.4${FACE.slice(FACE.indexOf('M31'))}" stroke-width="1"/></g></svg>`;
+  }
+  if(st>=4)s+=`<circle cx="50" cy="58" r="44" fill="#fff" opacity=".4"/><g fill="#fff">${star(14,22,5)}${star(86,28,4)}${star(9,88,3.5)}</g>`;
+  s+=`<path d="${BODY}" fill="${fill?fur:PAPER}"/>`;
+  if(st>=3)s+=`<path d="M34 79Q50 93 66 79L68 88L32 88Z" fill="${sh}" opacity=".6"/>`;
+  s+=`<path d="${BODY}" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<clipPath id="${k}"><path d="${HEAD}"/></clipPath><path d="${HEAD}" fill="${fill?fur:PAPER}"/>`;
+  if(fill)s+=`<path d="M29 22L41 31L31 40ZM71 22L59 31L69 40Z" fill="#f2a2a8"/>`;
+  if(st>=3)s+=`<path clip-path="url(#${k})" d="M86 42Q74 74 42 90L100 100L100 40Z" fill="${sh}" opacity=".55"/><path d="M44 34l1 7M50 33v8M56 34l-1 7" stroke="${sh}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="30" cy="68" rx="4.5" ry="2.2" fill="#f08a96" opacity=".45"/><ellipse cx="70" cy="68" rx="4.5" ry="2.2" fill="#f08a96" opacity=".45"/>`;
+  s+=`<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="${HEAD}" stroke-width="2"/><path d="M29 22L41 31L31 40M71 22L59 31L69 40" stroke-width="1.3"/></g>`;
+  for(const x of[39,61])s+=`<ellipse cx="${x}" cy="59" rx="4.3" ry="5.6" fill="${fill?p.iris:PAPER}" stroke="${INK}" stroke-width="1.6"/><ellipse cx="${x}" cy="59.5" rx="1.7" ry="4.3" fill="${INK}"/>`;
+  s+=`<path d="M47.4 67H52.6L50 70Z" fill="${fill?'#e9838f':INK}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/><path d="${FACE}" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round"/>`;
+  if(st>=4)s+=`<circle cx="40.6" cy="56.4" r="1.4" fill="#fff"/><circle cx="62.6" cy="56.4" r="1.4" fill="#fff"/><path d="M24.5 54Q26 42 37 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/>`;
+  if(st>=5)s+=`<g transform="rotate(-14 79 75)"><circle cx="79" cy="75" r="12.5" fill="#fff" fill-opacity=".55" stroke="${HANKO}" stroke-width="2.2"/><circle cx="79" cy="75" r="10" fill="none" stroke="${HANKO}" stroke-width=".8"/><text x="79" y="79.6" text-anchor="middle" font-size="13" font-weight="900" fill="${HANKO}" font-family="'Zen Kaku Gothic New',sans-serif">済</text></g>`;
+  return s+'</svg>';
+}
+const KOMA_PAL={fur:FURS[0],bg:BGS[0],iris:IRIS[0]};
+document.querySelectorAll('.koma').forEach(k=>{k.querySelector('.art').innerHTML=cat(+k.dataset.s,KOMA_PAL,true)});
+
+/* state */
+const VIEWS=['sched','client','recv','earn','stage'];
+const S={mode:'loading',loaded:false,items:new Map(),col:null,view:'sched',tab:'active',q:'',order:'asc',extract:false,xYear:'all',xCli:true,xDate:false,chains:new Map(),stale:false,err:false,localBroken:false};
+const E={year:thisYear(),basis:'done',month:null};
+const CAL={y:new Date().getFullYear(),m:new Date().getMonth()};
+try{const u=JSON.parse(localStorage.getItem('ikc-ui')||'{}');
+  if(['active','done','all'].includes(u.tab))S.tab=u.tab;if(VIEWS.includes(u.view))S.view=u.view;if(['asc','desc'].includes(u.order))S.order=u.order;
+  if(typeof u.xCli==='boolean')S.xCli=u.xCli;if(typeof u.xDate==='boolean')S.xDate=u.xDate;if(['done','paid'].includes(u.basis))E.basis=u.basis}catch(e){}
+$('#order').value=S.order;$('#x-cli').checked=S.xCli;$('#x-date').checked=S.xDate;
+const saveUi=()=>{try{localStorage.setItem('ikc-ui',JSON.stringify({tab:S.tab,view:S.view,order:S.order,xCli:S.xCli,xDate:S.xDate,basis:E.basis}))}catch(e){}};
+
+function norm(o){
+  o=o||{};
+  const at={};if(o.stageAt&&typeof o.stageAt==='object')for(const k of Object.keys(o.stageAt))if(/^[0-5]$/.test(k)&&parseD(o.stageAt[k]))at[k]=o.stageAt[k];
+  const created=Number(o.createdAt)||0,pay=PAYS.includes(o.pay)?o.pay:'none';
+  return{title:String(o.title||'').slice(0,200),client:String(o.client||'').slice(0,200),amount:Math.max(0,Math.round(Number(o.amount)||0)),
+    due:parseD(o.due)?o.due:'',received:parseD(o.received)?o.received:(created?ymd(new Date(created)):''),
+    stage:Math.min(5,Math.max(0,parseInt(o.stage,10)||0)),pay,paidAt:pay==='paid'&&parseD(o.paidAt)?o.paidAt:'',
+    memo:String(o.memo||'').slice(0,20000),stageAt:at,createdAt:created,updatedAt:Number(o.updatedAt)||0,sample:!!o.sample};
+}
+const doneDate=p=>p.stageAt[5]||ymd(new Date(p.updatedAt||p.createdAt||Date.now()));
+const recvCmp=(a,b)=>(a.received||'').localeCompare(b.received||'')||a.createdAt-b.createdAt||String(a.id).localeCompare(String(b.id));
+const withPay=(p,k)=>({...p,pay:k,paidAt:k==='paid'?(p.paidAt||today()):''});
+
+/* storage: private db subtree when available, this browser otherwise */
+const LKEY='ikc-local-v1';
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LKEY)||'[]');for(const r of a)if(r&&r.id)S.items.set(String(r.id),norm(r))}catch(e){S.localBroken=true}}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify([...S.items].map(([id,v])=>({id,...v}))))}catch(e){S.localBroken=true;where()}}
+const newId=()=>S.mode==='db'?S.col.doc().id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function fail(e){const c=e&&e.code;toast(c==='quota_exceeded'?'保存容量の上限です。不要な案件を削除してください。':c==='invalid_argument'?'この画面からは保存できません（閲覧のみの権限です）。':'保存できませんでした。通信状況を確認してください。')}
+function write(id,data){
+  if(S.mode==='db'){
+    const ref=S.col.doc(id),prev=S.chains.get(id)||Promise.resolve();
+    const p=prev.then(()=>data?ref.set(data):ref.delete()).catch(fail);
+    S.chains.set(id,p);return p;
+  }
+  if(data)S.items.set(id,norm(data));else S.items.delete(id);
+  saveLocal();render();return Promise.resolve();
+}
+function commit(id,next,msg){
+  const prev=S.items.get(id);const back=prev?{...prev}:null;
+  write(id,next?{...next,updatedAt:Date.now()}:null);
+  if(msg)toast(msg,()=>write(id,back));
+}
+function stageOf(p,s){const at={...p.stageAt};for(const k of Object.keys(at))if(+k>s)delete at[k];if(!at[s])at[s]=today();return{...p,stage:s,stageAt:at}}
+
+let tT;
+function toast(msg,undo){
+  const t=$('#toast'),b=$('#toast-u');$('#toast-m').textContent=msg;b.hidden=!undo;
+  b.onclick=()=>{t.hidden=true;undo&&undo()};t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},6000);
+}
+function where(){
+  const w=$('#where');let t,bad=false;
+  if(S.mode==='loading')t='保存先に接続しています…';
+  else if(S.mode==='db'){if(S.err){t='保存先に接続できません。ページを開き直してください。';bad=true}else if(S.stale){t='保存先の応答を待っています。表示が古い可能性があります。';bad=true}else t='あなた専用の保存領域に自動保存されます（他の人には見えません）。'}
+  else if(S.localBroken){t='この環境では保存できません。ページを閉じると内容が消えます。';bad=true}
+  else t=STANDALONE?'この端末のブラウザ内に保存しています。別の端末へ移すときは、ページ下の「バックアップ」を使ってください。':'このブラウザ内に保存しています（他の端末とは共有されません）。';
+  w.textContent=t;w.classList.toggle('bad',bad);
+}
+
+/* which jobs are on screen (list views) */
+const extracting=()=>S.view==='recv'&&S.extract;
+function filtered(){
+  let a=[...S.items].map(([id,p])=>({id,...p}));
+  if(extracting()){a=a.filter(p=>p.stage===5);if(S.xYear!=='all')a=a.filter(p=>doneDate(p).slice(0,4)===S.xYear)}
+  else if(S.tab==='active')a=a.filter(p=>p.stage<5);
+  else if(S.tab==='done')a=a.filter(p=>p.stage===5);
+  const q=S.q.trim().toLowerCase();
+  if(q)a=a.filter(p=>(p.title+'\n'+p.client+'\n'+p.memo).toLowerCase().includes(q));
+  return a;
+}
+const byDue=(x,y)=>(x.due||'9999-12-31').localeCompare(y.due||'9999-12-31')||y.updatedAt-x.updatedAt;
+const byDone=(x,y)=>doneDate(y).localeCompare(doneDate(x))||y.updatedAt-x.updatedAt;
+
+/* a job as a card */
+function card(p){
+  const n=p.stage<5?daysTo(p.due):null,late=n!==null&&n<0;
+  let due;
+  if(p.stage===5)due=`<span class="due">${esc(yD(doneDate(p)))} 納品</span>`;
+  else if(p.due)due=`<span class="due">${esc(fmtD(p.due))}締切</span>${leftChip(n)}`;
+  else due='<span class="due muted">締切未設定</span>';
+  const steps=STAGES.map((s,i)=>`<button type="button" class="${i<p.stage?'on':''}${i===p.stage?' cur':''}" data-act="st" data-s="${i}" aria-label="進捗を${s}にする"${i===p.stage?' aria-current="step"':''}>${s}</button>`).join('');
+  return`<article class="card${late?' late':''}" data-id="${esc(p.id)}">
+<div class="c-top"><div class="thumb">${cat(p.stage,pal(hash(p.id)))}</div>
+<div><h3><button type="button" class="c-open" data-act="edit">${esc(p.title||'無題の案件')}</button></h3><p class="cli">${esc(p.client||'クライアント未設定')}${p.sample?'<em class="tag">サンプル</em>':''}</p></div>
+<div class="amt">${yen(p.amount)}</div></div>
+<div class="steps">${steps}</div>
+<div class="c-row">${due}${payBtn(p)}${p.stage<5?`<button type="button" class="nx" data-act="next">${STAGES[p.stage+1]}へ →</button>`:''}</div>
+${p.memo?`<p class="memo">${esc(p.memo)}</p>`:''}</article>`;
+}
+const leftChip=n=>`<span class="left ${n<0?'over':n<=3?'warn':''}">${n<0?`${-n}日超過`:n===0?'今日まで':`あと${n}日`}</span>`;
+const payBtn=p=>`<button type="button" class="pay ${p.pay}" data-act="pay" title="押すと切り替わります" aria-label="支払い：${PAY[p.pay]}（押して切り替え）">${PAY[p.pay]}</button>`;
+const grid=a=>`<div class="grid">${a.map(card).join('')}</div>`;
+const stat=(label,v)=>`<span class="gm">${label}<b>${v}</b></span>`;
+
+/* view: grouped by how close the deadline is */
+const BUCKETS=[['期限切れ',-1e9,-1,'red'],['今日・明日',0,1,'red'],['7日以内',2,7],['14日以内',8,14],['30日以内',15,30],['31日以降',31,1e9]];
+function schedView(a){
+  const act=a.filter(p=>p.stage<5),done=a.filter(p=>p.stage===5).sort(byDone);
+  let h='';
+  for(const[t,lo,hi,cls]of BUCKETS){
+    const it=act.filter(p=>{const n=daysTo(p.due);return n!==null&&n>=lo&&n<=hi}).sort(byDue);
+    if(!it.length)continue;
+    const hint=lo<0?'':hi>1e8?`${shortD(addDays(lo))}〜`:`${shortD(addDays(lo))}〜${shortD(addDays(hi))}`;
+    h+=`<section class="grp"><div class="gh${cls?' '+cls:''}"><h2>${t}</h2>${hint?`<span class="gm">${hint}</span>`:''}${stat('',it.length+'件')}${stat('合計 ',yen(sumA(it)))}</div>${grid(it)}</section>`;
+  }
+  const nod=act.filter(p=>!p.due).sort(byDue);
+  if(nod.length)h+=`<section class="grp"><div class="gh"><h2>締切未設定</h2>${stat('',nod.length+'件')}${stat('合計 ',yen(sumA(nod)))}</div>${grid(nod)}</section>`;
+  const months=new Map();
+  for(const p of done){const k=doneDate(p).slice(0,7);if(!months.has(k))months.set(k,[]);months.get(k).push(p)}
+  for(const[k,it]of months)h+=`<section class="grp"><div class="gh"><h2>${+k.slice(0,4)}年${+k.slice(5)}月に納品</h2>${stat('',it.length+'件')}${stat('合計 ',yen(sumA(it)))}${stat('うち未入金 ',yen(sumA(it.filter(p=>p.pay!=='paid'))))}</div>${grid(it)}</section>`;
+  return h;
+}
+
+/* view: grouped by client, most urgent client first */
+const ckey=s=>String(s||'').normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
+function clientGroups(a){
+  const m=new Map();
+  for(const p of a){const k=ckey(p.client);if(!m.has(k))m.set(k,{name:p.client.trim(),items:[]});m.get(k).items.push(p)}
+  const gs=[...m.values()];
+  for(const g of gs){
+    g.act=g.items.filter(p=>p.stage<5).sort(byDue);g.done=g.items.filter(p=>p.stage===5).sort(byDone);g.items=[...g.act,...g.done];
+    g.next=g.act.length?(g.act[0].due||'9999-12-30'):'9999-12-31';g.last=g.done.length?doneDate(g.done[0]):'';
+  }
+  return gs.sort((x,y)=>(!x.name)-(!y.name)||x.next.localeCompare(y.next)||y.last.localeCompare(x.last)||x.name.localeCompare(y.name,'ja'));
+}
+function clientView(a){
+  const gs=clientGroups(a);
+  let h=gs.length>1?`<nav class="cidx" aria-label="クライアントへ移動">${gs.map((g,i)=>`<button type="button" data-act="jump" data-g="${i}">${esc(g.name||'クライアント未設定')}<b>${g.items.length}</b></button>`).join('')}</nav>`:'';
+  gs.forEach((g,i)=>{
+    const unpaid=sumA(g.items.filter(p=>p.pay!=='paid'));
+    h+=`<section class="grp" id="cg${i}"><div class="gh"><h2${g.name?'':' class="muted"'}>${esc(g.name||'クライアント未設定')}</h2>${g.act.length?stat('進行中 ',g.act.length+'件'):''}${g.done.length?stat('納品済 ',g.done.length+'件'):''}${stat('合計 ',yen(sumA(g.items)))}${unpaid?stat('未入金 ',yen(unpaid)):''}<button type="button" class="btn sm" data-act="newc" data-client="${esc(g.name)}" aria-label="${esc(g.name||'クライアント未設定')}の案件を追加">＋ 案件を追加</button></div>${grid(g.items)}</section>`;
+  });
+  return h;
+}
+
+/* view: the order jobs came in, as a numbered ledger */
+function recvView(a){
+  const no=new Map([...S.items].map(([id,p])=>({id,...p})).sort(recvCmp).map((p,i)=>[p.id,i+1]));
+  const rows=a.map(p=>{
+    const n=p.stage<5?daysTo(p.due):null;
+    const dd=p.stage===5?`${esc(yD(doneDate(p)))} 納品`:p.due?`${esc(fmtD(p.due))}${leftChip(n)}`:'<span class="muted">締切未設定</span>';
+    const mini=STAGES.map((s,i)=>`<i class="${i<p.stage?'on':i===p.stage?'cur':''}"></i>`).join('');
+    return`<tr data-id="${esc(p.id)}"><td class="rc"><b>No.${no.get(p.id)}</b><small>${esc(yD(p.received))} 受付</small></td><td class="ti"><button type="button" data-act="edit">${esc(p.title||'無題の案件')}</button><small>${esc(p.client||'クライアント未設定')}</small></td><td class="pg"><span class="mini">${mini}</span>${STAGES[p.stage]}</td><td class="dd">${dd}</td><td class="num am">${yen(p.amount)}</td><td class="py">${payBtn(p)}</td></tr>`;
+  }).join('');
+  return`<div class="tblw"><table class="led"><thead><tr><th>受付</th><th>件名・クライアント</th><th>進捗</th><th>締切・納品</th><th class="num">金額</th><th>支払い</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="4">${a.length}件の合計</td><td class="num">${yen(sumA(a))}</td><td></td></tr></tfoot></table></div>`;
+}
+
+/* extracting delivered titles (受付順 only) */
+function extractPanel(a){
+  const on=extracting();
+  $('#ext').hidden=!on;$('#xbtn').setAttribute('aria-pressed',String(on));$('#xbtn').textContent=on?'抽出を終える':'完了済の件名を抽出';
+  if(!on)return;
+  const years=[...new Set([...S.items.values()].filter(p=>p.stage===5).map(p=>doneDate(p).slice(0,4)))].sort().reverse();
+  if(S.xYear!=='all'&&!years.includes(S.xYear))S.xYear='all';
+  const sel=$('#x-year'),sig=years.join(',');
+  if(sel.dataset.sig!==sig){sel.innerHTML='<option value="all">すべての年</option>'+years.map(y=>`<option value="${esc(y)}">${esc(y)}年</option>`).join('');sel.dataset.sig=sig}
+  sel.value=S.xYear;
+  const lines=a.map(p=>{let s=p.title||'無題の案件';if(S.xCli&&p.client.trim())s+=`（${p.client.trim()}）`;if(S.xDate)s=doneDate(p).replace(/-/g,'/')+'　'+s;return s});
+  const v=lines.join('\n');if($('#x-out').value!==v)$('#x-out').value=v;
+  $('#x-n').textContent=lines.length;$('#x-sum').textContent=lines.length?'合計 '+yen(sumA(a)):'';
+  $('#x-copy').disabled=!lines.length;
+}
+
+/* view: calendar of deadlines and deliveries */
+const KORD={late:0,soon:1,due:2,done:3},KLAB={late:'締切',soon:'締切',due:'締切',done:'納品'};
+function renderCal(){
+  const y=CAL.y,m=CAL.m,ym=`${y}-${pad(m+1)}`,td=today();
+  $('#c-lab').textContent=`${y}年${m+1}月`;
+  const ev=[];
+  for(const[id,p]of S.items){
+    if(p.stage<5&&p.due.slice(0,7)===ym){const n=daysTo(p.due);ev.push({id,p,date:p.due,k:n<0?'late':n<=3?'soon':'due'})}
+    else if(p.stage===5&&doneDate(p).slice(0,7)===ym)ev.push({id,p,date:doneDate(p),k:'done'});
+  }
+  ev.sort((a,b)=>a.date.localeCompare(b.date)||KORD[a.k]-KORD[b.k]);
+  const byDay=new Map();for(const e of ev){const d=+e.date.slice(8);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(e)}
+  const dues=ev.filter(e=>e.k!=='done'),dones=ev.filter(e=>e.k==='done');
+  $('#c-st').innerHTML=stat('締切 ',dues.length+'件')+stat('納品 ',dones.length+'件')+(dones.length?stat('納品額 ',yen(dones.reduce((t,e)=>t+e.p.amount,0))):'');
+  const start=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+  let h=WD.split('').map((w,i)=>`<div class="wd${i===0?' sun':i===6?' sat':''}">${w}</div>`).join('');
+  const cells=Math.ceil((start+days)/7)*7;
+  for(let i=0;i<cells;i++){
+    const d=i-start+1,dow=i%7,cls=dow===0?' sun':dow===6?' sat':'';
+    if(d<1||d>days){h+=`<div class="day out${cls}" aria-hidden="true"><span class="dn">${d<1?prevDays+d:d-days}</span></div>`;continue}
+    const ds=`${ym}-${pad(d)}`;
+    h+=`<div class="day${cls}${ds===td?' today':''}"><span class="dn">${d}</span>${(byDay.get(d)||[]).map(e=>{const t=e.p.title||'無題の案件';return`<button type="button" class="ev ${e.k}" data-act="edit" data-id="${esc(e.id)}" title="${esc(KLAB[e.k]+'：'+t)}" aria-label="${m+1}月${d}日 ${KLAB[e.k]}：${esc(t)}">${e.k==='done'?'済 ':''}${esc(t)}</button>`}).join('')}</div>`;
+  }
+  $('#c-grid').innerHTML=h;
+  const ag=[...byDay].map(([d,es])=>`<div class="ag"><b>${esc(fmtD(`${ym}-${pad(d)}`))}</b><ul>${es.map(e=>`<li data-id="${esc(e.id)}"><span class="k ${e.k}">${KLAB[e.k]}</span><button type="button" data-act="edit">${esc(e.p.title||'無題の案件')}</button><span class="v">${yen(e.p.amount)}</span><small>${esc(e.p.client||'クライアント未設定')}</small></li>`).join('')}</ul></div>`).join('');
+  $('#c-ag').innerHTML=`<h3>${m+1}月の締切と納品</h3>`+(ag||'<p class="muted">この月の締切・納品はありません。</p>');
+}
+const shiftMonth=n=>{const d=new Date(CAL.y,CAL.m+n,1);CAL.y=d.getFullYear();CAL.m=d.getMonth();renderCal()};
+$('#c-prev').onclick=()=>shiftMonth(-1);$('#c-next').onclick=()=>shiftMonth(1);
+$('#c-now').onclick=()=>{const d=new Date();CAL.y=d.getFullYear();CAL.m=d.getMonth();renderCal()};
+
+/* view: money by month */
+const eKey=p=>E.basis==='paid'?(p.paidAt||doneDate(p)):doneDate(p);
+function earnYear(y){
+  const pool=[...S.items].map(([id,p])=>({id,...p})).filter(p=>E.basis==='paid'?p.pay==='paid':p.stage===5);
+  const months=Array.from({length:12},(_,i)=>({m:i+1,items:[],total:0,paid:0,due:0}));
+  for(const p of pool){const k=eKey(p);if(+k.slice(0,4)!==y)continue;const mo=months[+k.slice(5,7)-1];mo.items.push({...p,when:k});mo.total+=p.amount;if(p.pay==='paid')mo.paid+=p.amount}
+  for(const mo of months){mo.due=mo.total-mo.paid;mo.items.sort((a,b)=>a.when.localeCompare(b.when))}
+  const years=new Set([thisYear()]);for(const p of pool)years.add(+eKey(p).slice(0,4));
+  return{months,years:[...years].sort((a,b)=>a-b)};
+}
+const niceStep=max=>{const raw=max/4,p=10**Math.floor(Math.log10(raw));for(const f of[1,2,2.5,5,10])if(f*p>=raw)return f*p;return 10*p};
+let EM=null,ETOP=1;
+function renderEarn(){
+  let{months,years}=earnYear(E.year);
+  if(!years.includes(E.year)){E.year=thisYear();E.month=null;({months,years}=earnYear(E.year))}
+  EM=months;
+  const paidB=E.basis==='paid',word=paidB?'入金額':'売上',yi=years.indexOf(E.year);
+  $('#y-lab').textContent=E.year+'年';$('#y-prev').disabled=yi<=0;$('#y-next').disabled=yi>=years.length-1;
+  document.querySelectorAll('#earn .sgm button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.basis===E.basis)));
+  const total=months.reduce((t,m)=>t+m.total,0),count=months.reduce((t,m)=>t+m.items.length,0);
+  const best=months.reduce((a,b)=>b.total>a.total?b:a,months[0]);
+  const isNow=E.year===thisYear(),span=isNow?new Date().getMonth()+1:12;
+  if(!E.month){const lastData=[...months].reverse().find(m=>m.total>0);E.month=isNow?new Date().getMonth()+1:(lastData?lastData.m:12)}
+  const prev=earnYear(E.year-1).months.reduce((t,m)=>t+m.total,0);
+  const tile=(cls,l,v,s)=>`<div class="tile${cls}"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  $('#e-tiles').innerHTML=tile(' hero',`${E.year}年の${word}`,yen(total),`${count}件`)
+    +tile('',`月平均（${span===12?'12か月':`1〜${span}月`}）`,yen(Math.round(total/span)),'')
+    +tile('','いちばん多い月',best.total?`${best.m}月`:'—',best.total?yen(best.total):'')
+    +(paidB?'':tile('','うち未入金',yen(months.reduce((t,m)=>t+m.due,0)),''))
+    +tile('',`前年（${E.year-1}年）`,prev?yen(prev):'—',prev&&total?`${total>=prev?'+':'−'}${Math.abs(Math.round((total-prev)/prev*100))}%`:'');
+  $('#e-find').textContent=total?`${best.m}月がいちばん多く、年間の${Math.round(best.total/total*100)}%`:`${E.year}年の${word}はまだありません`;
+  $('#e-lg').hidden=paidB;
+  // columns (laptop and tablet)
+  const max=Math.max(...months.map(m=>m.total)),base=max>0?max:100000,step=niceStep(base),top=Math.ceil(base/step)*step;ETOP=top;
+  const tk=[];for(let v=0;v<=top+1e-6;v+=step)tk.push(v);
+  const fT=v=>v===0?'0':top>=1e4?man(v):v.toLocaleString('ja-JP');
+  $('#e-y').innerHTML=tk.map(v=>`<span style="bottom:${v/top*100}%">${fT(v)}</span>`).join('');
+  const segs=(mo,cls)=>paidB?(mo.total?`<i class="p" style="flex:1 1 0"></i>`:''):cls==='v'?`${mo.due?`<i class="d" style="flex:${mo.due} 1 0"></i>`:''}${mo.paid?`<i class="p" style="flex:${mo.paid} 1 0"></i>`:''}`:`${mo.paid?`<i class="p" style="flex:${mo.paid} 1 0"></i>`:''}${mo.due?`<i class="d" style="flex:${mo.due} 1 0"></i>`:''}`;
+  const aria=mo=>`${mo.m}月 ${word}${yen(mo.total)}${paidB?'':` 入金済${yen(mo.paid)} 未入金${yen(mo.due)}`} ${mo.items.length}件`;
+  const labelled=new Set([E.month,best.total?best.m:0]);
+  $('#e-p').innerHTML=tk.slice(1).map(v=>`<div class="gl" style="bottom:${v/top*100}%"></div>`).join('')
+    +`<div class="cols">${months.map(mo=>{const h=mo.total/top*100;return`<button type="button" class="col${mo.m===E.month?' sel':''}" data-m="${mo.m}" aria-pressed="${mo.m===E.month}" aria-label="${aria(mo)}">${mo.total&&labelled.has(mo.m)?`<span class="vcap" style="bottom:calc(${h}% + 6px)">${man(mo.total)}</span>`:''}<span class="stk" style="height:${h}%">${segs(mo,'v')}</span></button>`}).join('')}</div>`
+    +(max>0?'':`<div class="ch-empty">${E.year}年の${word}はまだありません</div>`)+'<div class="tip" id="e-tip" hidden></div>';
+  $('#e-x').innerHTML=months.map(mo=>`<span class="${mo.m===E.month?'sel':''}">${mo.m}月</span>`).join('');
+  // rows (phone)
+  $('#e-rows').innerHTML=months.map(mo=>`<button type="button" class="mrow${mo.m===E.month?' sel':''}" data-m="${mo.m}" aria-pressed="${mo.m===E.month}" aria-label="${aria(mo)}"><span>${mo.m}月</span><span class="trk">${mo.total?`<span class="hb" style="width:${mo.total/base*100}%">${segs(mo,'h')}</span>`:''}</span><span class="mv">${mo.total?yen(mo.total):'—'}</span></button>`).join('');
+  // the selected month
+  const mo=months[E.month-1];
+  $('#e-det').innerHTML=`<h3>${E.year}年${mo.m}月の${word}</h3><div class="tot">${yen(mo.total)}</div>${!paidB&&mo.total?`<div class="spl"><span>入金済 ${yen(mo.paid)}</span><span>未入金 ${yen(mo.due)}</span></div>`:''}`
+    +(mo.items.length?`<ul>${mo.items.map(p=>`<li data-id="${esc(p.id)}"><button type="button" data-act="edit">${esc(p.title||'無題の案件')}</button><span class="v">${yen(p.amount)}</span><small>${esc(p.client||'クライアント未設定')}</small><span class="pl">${esc(shortD(p.when))} ${paidB?'入金':'納品'}・${PAY[p.pay]}</span></li>`).join('')}</ul>`:`<p class="muted">この月の${paidB?'入金':'納品'}はありません。</p>`);
+  // table view
+  const hd=paidB?['月','件数','入金額']:['月','件数','売上','入金済','未入金'];
+  const row=mo=>paidB?[mo.m+'月',mo.items.length+'件',yen(mo.total)]:[mo.m+'月',mo.items.length+'件',yen(mo.total),yen(mo.paid),yen(mo.due)];
+  const tot=paidB?['合計',count+'件',yen(total)]:['合計',count+'件',yen(total),yen(months.reduce((t,m)=>t+m.paid,0)),yen(months.reduce((t,m)=>t+m.due,0))];
+  $('#e-tab').innerHTML=`<thead><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${months.map(m=>`<tr>${row(m).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr>${tot.map(c=>`<td>${c}</td>`).join('')}</tr></tfoot>`;
+}
+function showTip(col){
+  const tip=$('#e-tip'),mo=EM&&EM[+col.dataset.m-1];if(!tip||!mo)return;
+  const paidB=E.basis==='paid';
+  tip.innerHTML=`<b>${E.year}年${mo.m}月</b><div>${paidB?'入金額':'売上'}<span class="k2">${yen(mo.total)}</span></div>`+(paidB?'':`<div><i class="p"></i>入金済<span class="k2">${yen(mo.paid)}</span></div><div><i class="d"></i>未入金<span class="k2">${yen(mo.due)}</span></div>`)+`<div>件数<span class="k2">${mo.items.length}件</span></div>`;
+  tip.hidden=false;
+  const plot=$('#e-p'),cx=col.offsetLeft+col.offsetWidth/2,tw=tip.offsetWidth;
+  tip.style.left=Math.min(Math.max(cx-tw/2,0),plot.clientWidth-tw)+'px';
+  tip.style.bottom=Math.min(mo.total/ETOP*plot.clientHeight+30,plot.clientHeight-tip.offsetHeight+20)+'px';
+}
+const hideTip=()=>{const t=$('#e-tip');if(t)t.hidden=true};
+$('#e-p').addEventListener('pointerover',e=>{const c=e.target.closest('.col');if(c)showTip(c)});
+$('#e-p').addEventListener('pointerleave',hideTip);
+$('#e-p').addEventListener('focusin',e=>{const c=e.target.closest('.col');if(c)showTip(c)});
+$('#e-p').addEventListener('focusout',hideTip);
+$('#earn').addEventListener('click',e=>{
+  const c=e.target.closest('.col,.mrow');if(!c)return;
+  E.month=+c.dataset.m;const sel=c.classList.contains('col')?'.col':'.mrow';renderEarn();
+  const n=document.querySelector(`#earn ${sel}[data-m="${E.month}"]`);if(n){n.focus({preventScroll:true});if(sel==='.col')showTip(n)}
+});
+document.querySelectorAll('#earn .sgm button').forEach(b=>b.onclick=()=>{E.basis=b.dataset.basis;saveUi();renderEarn()});
+$('#y-prev').onclick=()=>{const{years}=earnYear(E.year);const i=years.indexOf(E.year);if(i>0){E.year=years[i-1];E.month=null;renderEarn()}};
+$('#y-next').onclick=()=>{const{years}=earnYear(E.year);const i=years.indexOf(E.year);if(i<years.length-1){E.year=years[i+1];E.month=null;renderEarn()}};
+
+const EMPTY=()=>`<div class="empty"><div class="thumb">${cat(2,KOMA_PAL)}</div><div><h2>まだ案件がありません</h2><p>依頼を受けたら「新しい案件」から登録しましょう。登録した案件は、上のカレンダーに締切日で表示されます。</p><div class="acts"><button type="button" class="btn pri" data-act="new">＋ 最初の案件を追加</button><button type="button" class="btn" data-act="sample">サンプル案件で試す</button></div></div></div>`;
+let refocus=null;
+function render(){
+  const loading=S.mode==='loading'||(S.mode==='db'&&!S.loaded);
+  const all=[...S.items.values()];
+  const act=all.filter(p=>p.stage<5),done=all.filter(p=>p.stage===5);
+  const set=(id,v)=>{$(id).textContent=loading?'–':v};
+  set('#f-n',act.length+'件');set('#f-act',yen(sumA(act)));set('#f-wait',yen(sumA(done.filter(p=>p.pay!=='paid'))));set('#f-paid',yen(sumA(all.filter(p=>p.pay==='paid'))));
+  document.querySelectorAll('.koma').forEach(k=>{
+    const s=+k.dataset.s,a=all.filter(p=>p.stage===s),ct=k.querySelector('.ct');
+    if(loading)ct.textContent='–';else{ct.textContent=a.length;const sm=document.createElement('small');sm.textContent='件';ct.append(sm)}
+    k.querySelector('.yen').textContent=loading||!a.length?' ':yen(sumA(a));
+  });
+  document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===S.view)));
+  const panel=S.view==='stage'||S.view==='earn';
+  $('#bar').hidden=panel;
+  $('#tabs').hidden=extracting();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===S.tab)));
+  $('#t-active').textContent=loading?'':act.length;$('#t-done').textContent=loading?'':done.length;$('#t-all').textContent=loading?'':all.length;
+  $('#order').hidden=S.view!=='recv';$('#xbtn').hidden=S.view!=='recv';
+  $('#clr').hidden=!all.some(p=>p.sample);
+  $('#calv').hidden=loading;$('#stagev').hidden=loading||S.view!=='stage';$('#earn').hidden=loading||S.view!=='earn';
+  const g=$('#content');g.hidden=panel&&!loading;
+  let list=[];
+  if(!loading&&!panel){list=filtered();if(S.view==='recv'){list.sort(recvCmp);if(S.order==='desc')list.reverse()}}
+  extractPanel(list);
+  if(!loading)renderCal();
+  if(loading)g.innerHTML='<p class="msg">読み込み中…</p>';
+  else if(S.view==='stage'){}
+  else if(S.view==='earn')renderEarn();
+  else if(!all.length)g.innerHTML=EMPTY();
+  else if(!list.length)g.innerHTML=`<p class="msg">${extracting()?'この条件の完了済み案件はありません。':'条件に合う案件はありません。'}</p>`;
+  else g.innerHTML=S.view==='client'?clientView(list):S.view==='recv'?recvView(list):schedView(list);
+  if(refocus){const c=[...g.querySelectorAll('[data-id]')].find(x=>x.dataset.id===refocus.id);const el=c&&(c.querySelector(refocus.sel)||c.querySelector('[data-act="edit"]'));if(el)el.focus({preventScroll:true});refocus=null}
+}
+
+/* samples (only on request, saved like any other job) */
+function addSamples(){
+  const L=[
+    ['ライトノベル表紙（カバー＋口絵1点）','A社 文芸編集部',120000,-18,16,3,'none','帯がかかる下部1/4は情報量を抑える。\n色校は入稿の3日後に届く予定。'],
+    ['VTuber立ち絵 全身＋表情差分5種','個人依頼（Sさん）',180000,-12,23,1,'billed','Live2D用にパーツ分けPSDで納品。前髪・瞳・口は別レイヤー。\n着手金50%は入金済み、残りは納品後に請求。'],
+    ['SNSアイコン（バストアップ）','個人依頼（Mさん）',15000,-6,2,4,'none','1000×1000px。背景透過PNGも一緒に納品。'],
+    ['同人誌 表紙','サークル「夜更かし灯台」',40000,-2,39,0,'none','ラフを3案出して選んでもらう。'],
+    ['カードゲーム用イラスト 2点','株式会社Bゲームス',90000,-35,-4,5,'billed','請求書は送付済み。月末締め翌月末払い。'],
+    ['文芸誌 挿絵 1点','A社 文芸編集部',25000,-40,-15,5,'paid',''],
+    ['ブログ用 挿絵 3点','C社 広報',36000,-70,-40,5,'paid',''],
+    ['文庫カバー（重版帯差し替え）','A社 文芸編集部',30000,-100,-75,5,'paid',''],
+    ['ゲーム背景美術 3点','株式会社Bゲームス',150000,-130,-100,5,'paid','背景は1920×1080、レイヤー統合なしのPSD。'],
+    ['MVイラスト（サムネイル用）','個人依頼（Kさん）',60000,-155,-128,5,'paid',''],
+    ['名刺用 似顔絵','個人依頼（Tさん）',8000,-180,-160,5,'paid','']
+  ];
+  const ids=[],now=Date.now();
+  L.forEach(([title,client,amount,r,d,stage,pay,memo],i)=>{
+    const at={};for(let s=0;s<=stage;s++)at[s]=addDays(Math.min(d,1)-(stage-s)*4-1);
+    const id=newId();ids.push(id);
+    write(id,{title,client,amount,received:addDays(r),due:addDays(d),stage,pay,paidAt:pay==='paid'?addDays(Math.min(d+12,-1)):'',memo,stageAt:at,createdAt:now-i*1000,updatedAt:now-i*1000,sample:true});
+  });
+  toast(`サンプル案件を${L.length}件追加しました`,()=>ids.forEach(id=>write(id,null)));
+}
+
+/* editor */
+$('#e-st').insertAdjacentHTML('beforeend',STAGES.map((s,i)=>`<label><input type="radio" name="e-st" value="${i}"><span>${s}</span></label>`).join(''));
+$('#e-pay').insertAdjacentHTML('beforeend',PAYS.map(k=>`<label><input type="radio" name="e-pay" value="${k}"><span>${PAY[k]}</span></label>`).join(''));
+const digits=v=>parseInt(String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[^\d]/g,''),10)||0;
+const payPicked=()=>document.querySelector('input[name=e-pay]:checked').value;
+const syncPaid=()=>{const on=payPicked()==='paid';$('#e-paid-w').hidden=!on;if(on&&!$('#e-paid').value)$('#e-paid').value=today()};
+$('#e-pay').addEventListener('change',syncPaid);
+let edId=null;
+function openEd(id,preset){
+  const p=id?S.items.get(id):null;if(id&&!p)return;
+  edId=id;const q=p||norm({client:preset&&preset.client||'',received:today()});
+  $('#ed-h').textContent=p?'案件を編集':'新しい案件';
+  const names=new Map();for(const x of S.items.values()){const k=ckey(x.client);if(k&&!names.has(k))names.set(k,x.client.trim())}
+  $('#e-clients').innerHTML=[...names.values()].sort((a,b)=>a.localeCompare(b,'ja')).map(n=>`<option value="${esc(n)}"></option>`).join('');
+  $('#e-title').value=q.title;$('#e-client').value=q.client;$('#e-amount').value=q.amount?q.amount.toLocaleString('ja-JP'):'';
+  $('#e-recv').value=q.received;$('#e-due').value=q.due;$('#e-memo').value=q.memo;$('#e-paid').value=q.paidAt;
+  document.querySelector(`input[name=e-st][value="${q.stage}"]`).checked=true;
+  document.querySelector(`input[name=e-pay][value="${q.pay}"]`).checked=true;
+  syncPaid();
+  $('#e-hist-w').hidden=!p;
+  $('#e-hist').innerHTML=STAGES.map((s,i)=>`<div>${s}<b>${esc(shortD(q.stageAt[i]))}</b></div>`).join('');
+  $('#e-del').hidden=!p;$('#e-confirm').hidden=true;
+  $('#ov').hidden=false;document.body.style.overflow='hidden';
+  setTimeout(()=>$('#e-title').focus(),0);
+}
+function closeEd(){$('#ov').hidden=true;document.body.style.overflow='';edId=null}
+$('#e-amount').addEventListener('blur',e=>{const n=digits(e.target.value);e.target.value=n?n.toLocaleString('ja-JP'):''});
+$('#ed').addEventListener('submit',e=>{
+  e.preventDefault();
+  const title=$('#e-title').value.trim();if(!title){$('#e-title').focus();return}
+  const base=edId?S.items.get(edId):null;
+  const st=+document.querySelector('input[name=e-st]:checked').value,pay=payPicked();
+  let p={...(base||norm({})),title,client:$('#e-client').value.trim(),amount:digits($('#e-amount').value),received:$('#e-recv').value||(base&&base.received)||today(),due:$('#e-due').value,memo:$('#e-memo').value,pay,paidAt:pay==='paid'?($('#e-paid').value||today()):''};
+  if(!base){p.createdAt=Date.now();p.stageAt={};p.stage=-1}
+  if(p.stage!==st)p=stageOf(p,st);
+  const id=edId||newId();
+  closeEd();
+  commit(id,p,base?'保存しました':`「${nm(title)}」を追加しました`);
+});
+$('#e-del').onclick=()=>{$('#e-confirm').hidden=false;$('#e-del-yes').focus()};
+$('#e-del-no').onclick=()=>{$('#e-confirm').hidden=true};
+$('#e-del-yes').onclick=()=>{const id=edId,p=S.items.get(id);closeEd();if(p)commit(id,null,`「${nm(p.title)}」を削除しました`)};
+$('#e-cancel').onclick=closeEd;$('#ed-x').onclick=closeEd;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeEd()});
+
+/* interactions */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.closest('#ed'))return;
+  const a=b.dataset.act;
+  if(a==='new')return openEd(null);
+  if(a==='newc')return openEd(null,{client:b.dataset.client||''});
+  if(a==='sample')return addSamples();
+  if(a==='jump'){const t=document.getElementById('cg'+b.dataset.g);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+  const c=b.closest('[data-id]');if(!c)return;
+  const id=c.dataset.id,p=S.items.get(id);if(!p)return;
+  if(a==='edit')return openEd(id);
+  if(a==='st'){const s=+b.dataset.s;if(s===p.stage)return;refocus={id,sel:`[data-s="${s}"]`};commit(id,stageOf(p,s),`「${nm(p.title)}」を${STAGES[s]}にしました`)}
+  else if(a==='next'){refocus={id,sel:'[data-act="next"]'};commit(id,stageOf(p,p.stage+1),`「${nm(p.title)}」を${STAGES[p.stage+1]}に進めました`)}
+  else if(a==='pay'){const k=PAYS[(PAYS.indexOf(p.pay)+1)%3];refocus={id,sel:'[data-act="pay"]'};commit(id,withPay(p,k),`支払いを「${PAY[k]}」にしました`)}
+});
+document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>{S.view=b.dataset.view;if(S.view!=='recv')S.extract=false;saveUi();render()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;saveUi();render()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;render()});
+$('#order').addEventListener('change',e=>{S.order=e.target.value;saveUi();render()});
+$('#xbtn').onclick=()=>{S.extract=!S.extract;render()};
+$('#x-year').addEventListener('change',e=>{S.xYear=e.target.value;render()});
+$('#x-cli').addEventListener('change',e=>{S.xCli=e.target.checked;saveUi();render()});
+$('#x-date').addEventListener('change',e=>{S.xDate=e.target.checked;saveUi();render()});
+$('#x-copy').onclick=()=>{
+  const t=$('#x-out'),v=t.value;if(!v)return;
+  const n=v.split('\n').length;
+  const manual=()=>{t.focus();t.select();toast('件名を選択しました。Ctrl+C（Macは⌘C）でコピーできます。')};
+  try{navigator.clipboard.writeText(v).then(()=>toast(`${n}件の件名をコピーしました`),manual)}catch(err){manual()}
+};
+$('#clr').onclick=()=>{
+  const rows=[...S.items].filter(([,p])=>p.sample).map(([id,p])=>[id,{...p}]);
+  rows.forEach(([id])=>write(id,null));
+  toast(`サンプル案件を${rows.length}件消しました`,()=>rows.forEach(([id,p])=>write(id,p)));
+};
+
+/* files: CSV of everything, text of the extracted titles */
+let DL=null;
+const STANDALONE=!(window.claude&&typeof window.claude.use==='function');
+function canSave(){const ok=!!DL||STANDALONE;$('#f-csv').hidden=!ok;$('#bk-save').hidden=!ok;$('#x-save').hidden=!ok}
+function save(filename,data,okMsg){
+  if(DL){DL.save({filename,data}).then(r=>{if(r&&r.status==='saved')toast(okMsg)}).catch(err=>{if(!err||err.code!=='declined')toast('書き出せませんでした')});return}
+  if(!STANDALONE)return;
+  try{
+    const type=filename.endsWith('.csv')?'text/csv':filename.endsWith('.json')?'application/json':'text/plain';
+    const url=URL.createObjectURL(new Blob([data],{type:type+';charset=utf-8'})),a=document.createElement('a');
+    a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast(okMsg);
+  }catch(err){toast('書き出せませんでした')}
+}
+/* backup: every job as one .json file, and reading it back */
+$('#bk-save').onclick=()=>{
+  const items=[...S.items].map(([id,p])=>({id,...p}));
+  if(!items.length){toast('保存する案件がまだありません');return}
+  save(`案件帳バックアップ_${today()}.json`,JSON.stringify({app:'illust-jobs',version:1,exportedAt:new Date().toISOString(),items}),`${items.length}件をバックアップしました`);
+};
+let pending=null;
+$('#bk-file').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j&&Array.isArray(j.items)?j.items:null;
+    pending=(arr||[]).filter(r=>r&&typeof r==='object'&&r.title);if(!pending.length)throw 0;
+    $('#bk-msg').textContent=`バックアップの${pending.length}件を読み込みます。同じ案件は上書きされます。`;$('#bk-confirm').hidden=false;$('#bk-yes').focus();
+  }catch(err){pending=null;toast('このファイルは読み込めません。「バックアップを保存」で作った .json を選んでください。')}
+});
+$('#bk-no').onclick=()=>{pending=null;$('#bk-confirm').hidden=true};
+$('#bk-yes').onclick=()=>{
+  const arr=pending||[];pending=null;$('#bk-confirm').hidden=true;
+  if(S.mode==='loading'){toast('まだ読み込み中です。少し待ってからもう一度お試しください。');return}
+  for(const r of arr){const raw=String(r.id||''),id=/^[A-Za-z0-9_\-~:@+][A-Za-z0-9_\-.~:@+]{0,199}$/.test(raw)?raw:newId();write(id,{...norm(r),updatedAt:Number(r.updatedAt)||Date.now()})}
+  toast(`${arr.length}件を読み込みました`);
+};
+$('#csv').onclick=()=>{
+  const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['受付No.','受付日','案件名','クライアント','金額（円）','締切','進捗','支払い','納品日','入金日','メモ']];
+  [...S.items].map(([id,p])=>({id,...p})).sort(recvCmp).forEach((p,i)=>rows.push([i+1,p.received,p.title,p.client,p.amount,p.due,STAGES[p.stage],PAY[p.pay],p.stage===5?doneDate(p):'',p.paidAt,p.memo]));
+  save(`案件一覧_${today()}.csv`,'﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'CSVを書き出しました');
+};
+$('#x-save').onclick=()=>{const v=$('#x-out').value;if(v)save(`完了案件_${S.xYear==='all'?'全期間':S.xYear+'年'}.txt`,v+'\n','テキストで保存しました')};
+
+/* boot */
+function startLocal(){S.mode='local';S.loaded=true;loadLocal();where();render();if(STANDALONE&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
+function startDb(db,uid){
+  S.col=db.doc('data/users/'+uid+'/app').collection('projects');S.mode='db';where();render();
+  let fresh=false;
+  const timer=setTimeout(()=>{if(!fresh){S.stale=true;S.loaded=true;where();render()}},10000);
+  S.col.onSnapshot(snap=>{
+    S.items=new Map(snap.docs.map(d=>[d.id,norm(d.data())]));S.loaded=true;
+    if(!snap.metadata.fromCache&&!fresh){fresh=true;S.stale=false;clearTimeout(timer);where()}
+    render();
+  },()=>{clearTimeout(timer);S.err=true;S.loaded=true;where();render()});
+}
+async function boot(){
+  canSave();
+  const C=window.claude;
+  if(C&&typeof C.use==='function'){
+    C.use('downloads').then(d=>{DL=d;canSave()}).catch(()=>{});
+    try{
+      const[db,user]=await Promise.all([C.use('db'),C.use('user')]);
+      const uid=user?await user.id():null;
+      if(db&&uid){startDb(db,uid);return}
+    }catch(e){}
+  }
+  startLocal();
+}
+render();boot();
+}
+</script>
+</body>
+</html>
